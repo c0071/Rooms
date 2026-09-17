@@ -1,9 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using LudeonTK;
 using RimWorld;
 using Verse;
 using Verse.AI.Group;
+using RimWorld.Planet;
 using arsiy.Rooms.Incidents;
 using arsiy.Rooms.Things;
 
@@ -216,6 +217,24 @@ namespace arsiy.Rooms
             var next = validPlants[nextIdx];
             settable.SetPlantDefToGrow(next);
             RoomsLog.Message($"[Rooms] Debug: farm plant cycled from {(current?.defName ?? "none")} to {next.defName} ({nextIdx + 1}/{validPlants.Count})");
+        }
+
+        [DebugAction(category: Category, name: "Force spawn rooms", allowedGameStates = AllowedGameStates.PlayingOnWorld | AllowedGameStates.PlayingOnMap)]
+        public static void ForceSpawnRooms()
+        {
+            string seedString = Find.World.info.seedString;
+            WorldGenStepDef[] array = new WorldGenStepDef[2]
+            {
+                DefDatabase<WorldGenStepDef>.GetNamed("YellowRooms_Terrain", true),
+                DefDatabase<WorldGenStepDef>.GetNamed("YellowRooms_Factions", true)
+            };
+            PlanetLayerSettingsDef named = DefDatabase<PlanetLayerSettingsDef>.GetNamed("YellowRooms", true);
+            Find.WorldGrid.RegisterPlanetLayer(DefDatabase<PlanetLayerDef>.GetNamed("YellowRooms", true), named.settings, null, null, null, null);
+            foreach (WorldGenStepDef step in array)
+            {
+                step.worldGenStep.GenerateFresh(seedString, Find.WorldGrid.FirstLayerOfDef(DefDatabase<PlanetLayerDef>.GetNamed("YellowRooms", true)));
+            }
+            RoomsLog.Message("[Rooms] Debug: forced spawn of Yellow Rooms layer.");
         }
     }
 }
